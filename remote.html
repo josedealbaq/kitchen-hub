@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c85a32">
+<title>Kitchen Hub Remote</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4efe6; --panel: #ffffff; --alt: #fbf8f3; --ink: #27231f; --muted: #6f685f;
+  --accent: #c85a32; --accent-2: #e5834a; --soft: #f2e2d5; --line: #e6dcd0;
+  --good: #2d8a62; --danger: #d1433a; --amber: #d9821e;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141821; --panel: #1e2430; --alt: #262e3d; --ink: #f4f1ea; --muted: #9da4b2; --accent: #eb935c; --accent-2: #d46f3d; --soft: #2e3646; --line: #323b4c; --good: #4cc38a; --danger: #f06a62; }
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+input, select, textarea { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--alt); font-size: 16px; }
+input:focus, select:focus, textarea:focus { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
+textarea { min-height: 96px; resize: vertical; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 0; padding-top: calc(14px + env(safe-area-inset-top)); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; font-size: 21px; flex: none; }
+.top h1 { font-size: 19px; margin: 0; line-height: 1.1; font-weight: 900; }
+.top small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.me { margin-left: auto; border: 1.5px solid var(--line); background: var(--panel); border-radius: 99px; padding: 6px 12px 6px 6px; display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; min-height: 44px; }
+.me i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+.hero { background: linear-gradient(130deg, var(--accent), var(--accent-2)); color: #fff; border-radius: 24px; padding: 16px 18px; margin-bottom: 14px; }
+.hero small { font-weight: 800; opacity: .85; font-size: 12.5px; }
+.hero b { display: block; font-size: 22px; line-height: 1.15; margin-top: 2px; }
+.hero .timers { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.hero .t { background: rgba(255,255,255,.2); border-radius: 12px; padding: 5px 10px; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+.card h2 { font-size: 18px; margin: 0 0 10px; font-weight: 900; }
+.muted { color: var(--muted); font-size: 14px; }
+.row { display: flex; gap: 8px; margin: 10px 0; }
+.row > input, .row > select { flex: 1; }
+.btn { border: 0; border-radius: 14px; padding: 12px 18px; font-weight: 850; min-height: 48px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+.btn.wide { width: 100%; font-size: 17px; }
+.btn.ghost { background: var(--soft); color: var(--ink); }
+.btn:disabled { opacity: .55; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--line); background: var(--alt); border-radius: 99px; padding: 9px 14px; font-weight: 750; font-size: 14.5px; min-height: 44px; }
+.list { display: grid; gap: 8px; }
+.item { display: flex; align-items: center; gap: 12px; background: var(--alt); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px 4px 4px; }
+.item button.tick { flex: 1; display: flex; align-items: center; gap: 12px; background: none; border: 0; text-align: left; padding: 10px 8px; min-height: 52px; font-weight: 700; font-size: 16.5px; }
+.box { width: 28px; height: 28px; border-radius: 9px; border: 2.5px solid var(--good); flex: none; display: grid; place-items: center; }
+.done .box { background: var(--good); }
+.done .box::after { content: ""; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -2px); }
+.done .txt { text-decoration: line-through; color: var(--muted); }
+.who { font-size: 12.5px; color: var(--muted); font-weight: 800; white-space: nowrap; }
+.empty { color: var(--muted); padding: 10px 4px; font-weight: 700; }
+.photo-pick { border: 2.5px dashed var(--line); border-radius: 20px; padding: 26px 14px; display: grid; place-items: center; gap: 6px; text-align: center; font-weight: 800; color: var(--muted); width: 100%; background: var(--alt); min-height: 170px; }
+.photo-pick span { font-size: 42px; }
+.preview { width: 100%; border-radius: 18px; display: block; max-height: 60vh; object-fit: contain; background: #000; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+nav button { border: 0; background: none; border-radius: 14px; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; font-size: 12px; font-weight: 800; color: var(--muted); min-height: 56px; }
+nav button span { font-size: 22px; }
+nav button[aria-selected="true"] { background: var(--soft); color: var(--ink); }
+section[data-tab] { display: none; }
+section[data-tab].on { display: block; }
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 99px; font-weight: 800; font-size: 14.5px; z-index: 20; display: none; max-width: 92vw; text-align: center; }
+.toast.show { display: block; }
+.status { font-size: 12.5px; font-weight: 800; color: var(--muted); text-align: center; margin: 4px 0 14px; }
+.screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.screen .card { max-width: 440px; width: 100%; text-align: center; }
+.big-emoji { font-size: 54px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+.person { border: 2px solid var(--line); background: var(--alt); border-radius: 18px; padding: 14px 8px; display: grid; justify-items: center; gap: 6px; font-weight: 850; min-height: 100px; }
+.person i { font-style: normal; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 24px; }
+.wallet { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: color-mix(in srgb, var(--amber) 16%, var(--panel)); border: 1.5px solid var(--amber); border-radius: 18px; padding: 12px 16px; margin-bottom: 12px; }
+.wallet b { font-size: 28px; font-weight: 900; }
+.rewards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.reward { background: var(--alt); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 8px; display: grid; justify-items: center; gap: 4px; text-align: center; }
+.reward.locked { opacity: .55; }
+.reward .e { font-size: 32px; }
+.reward .n { font-weight: 850; font-size: 14px; min-height: 2.4em; display: grid; place-items: center; }
+.reward .c { font-weight: 900; color: var(--amber); }
+.reward .btn { width: 100%; padding: 9px; min-height: 42px; }
+.reward .btn.armed { background: var(--good); }
+.need { font-size: 12.5px; color: var(--muted); font-weight: 800; padding: 9px 0; }
+.hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.spin-btn { border: 0; border-radius: 14px; background: #fff; color: var(--accent); font-weight: 900; padding: 10px 14px; min-height: 46px; flex: none; font-size: 15px; }
+.bot { display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 8px 12px 8px 8px; font-weight: 750; font-size: 14.5px; margin-bottom: 12px; }
+.bot i { font-style: normal; width: 30px; height: 30px; border-radius: 10px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.spin-screen { position: fixed; inset: 0; z-index: 30; background: radial-gradient(500px 400px at 50% 30%, color-mix(in srgb, var(--accent) 55%, #111), #0b0a09 75%); display: grid; place-items: center; padding: 22px; color: #fff; text-align: center; }
+.spin-screen .box { background: #fff; color: #27231f; border-radius: 24px; padding: 28px 16px; font-size: 30px; font-weight: 900; width: 100%; max-width: 420px; border: 5px solid var(--accent-2); line-height: 1.15; }
+.spin-screen h3 { font-size: 24px; margin: 0 0 6px; }
+.spin-screen p { opacity: .8; font-weight: 750; margin: 0 0 16px; }
+.spin-screen .btn { margin-top: 18px; background: #fff; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Join screen -->
+<div class="screen" id="joinScreen" hidden>
+  <div class="card">
+    <div class="big-emoji">🏡📱</div>
+    <h2>Join your family's kitchen hub</h2>
+    <p class="muted">Scan the QR code on the kitchen tablet with your camera (Family &amp; Settings → Phones &amp; family code). Or paste the join link here:</p>
+    <form id="joinForm" class="row" style="flex-direction:column">
+      <input id="joinInput" placeholder="Paste the join link" autocomplete="off" spellcheck="false">
+      <button class="btn wide">Join</button>
+    </form>
+    <p class="status" id="joinStatus"></p>
+  </div>
+</div>
+
+<!-- Who are you -->
+<div class="screen" id="whoScreen" hidden>
+  <div class="card">
+    <div class="big-emoji">👋</div>
+    <h2>Who's using this phone?</h2>
+    <p class="muted">So the tablet can say who sent things.</p>
+    <div class="people" id="whoList"></div>
+    <form id="whoForm" class="row">
+      <input id="whoInput" placeholder="Or type a name" maxlength="20">
+      <button class="btn">OK</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="app" hidden>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">🏡</div>
+      <div><h1>Kitchen Hub</h1><small>Remote</small></div>
+      <button class="me" id="meBtn" aria-label="Change who you are"><i id="meAvatar">🙂</i><span id="meName">Me</span></button>
+    </div>
+    <div class="hero">
+      <div class="hero-row"><div><small>Tonight's dinner</small>
+      <b id="heroDinner">Not planned yet</b></div><button class="spin-btn" id="spinBtn">🎡 Spin</button></div>
+      <div class="timers" id="heroTimers"></div>
+    </div>
+    <div class="bot" id="botBox" hidden><i>🤖</i><span id="botLine"></span></div>
+    <p class="status" id="syncStatus">Connecting…</p>
+
+    <section data-tab="photo" class="on">
+      <div class="card">
+        <h2>📸 Send a photo to the fridge</h2>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        <button class="photo-pick" id="photoPick"><span>📷</span>Tap to take or choose a photo</button>
+        <div id="photoPreviewBox" hidden>
+          <img class="preview" id="photoPreview" alt="Photo preview">
+          <div class="row"><input id="photoCaption" maxlength="80" placeholder="Add a caption (optional)"></div>
+          <div class="row">
+            <button class="btn ghost" id="photoCancel" type="button">Pick another</button>
+            <button class="btn" id="photoSend" style="flex:1">Send to the tablet</button>
+          </div>
+        </div>
+        <p class="muted" id="photoNote"></p>
+      </div>
+    </section>
+
+    <section data-tab="groceries">
+      <div class="card">
+        <h2>🛒 Grocery list</h2>
+        <form class="row" id="groceryForm"><input id="groceryInput" placeholder="Add an item" maxlength="60"><button class="btn">Add</button></form>
+        <div class="list" id="groceryList"></div>
+      </div>
+    </section>
+
+    <section data-tab="note">
+      <div class="card">
+        <h2>📌 Leave a note on the fridge</h2>
+        <form id="noteForm">
+          <textarea id="noteInput" maxlength="240" placeholder="Running late, home by 6!"></textarea>
+          <div class="row"><button class="btn wide">Post note</button></div>
+        </form>
+        <div class="chips" id="quickNotes"></div>
+      </div>
+      <div class="card">
+        <h2>Recent notes</h2>
+        <div class="list" id="noteList"></div>
+      </div>
+    </section>
+
+    <section data-tab="chores">
+      <div class="card">
+        <h2>✓ Chores</h2>
+        <div class="list" id="choreList"></div>
+        <form class="row" id="choreForm" style="margin-top:14px"><input id="choreInput" placeholder="Add a chore" maxlength="60"><button class="btn">Add</button></form>
+      </div>
+    </section>
+
+    <section data-tab="shop">
+      <div class="card">
+        <h2>🛍️ Rewards shop</h2>
+        <div class="wallet"><span class="muted" id="walletWho">You have</span><b id="walletPts">🪙 0</b></div>
+        <div class="rewards" id="rewardList"></div>
+        <p class="muted">Earn points with chores and game wins. A grown-up hands out what you buy.</p>
+      </div>
+      <div class="card">
+        <h2>🎟️ Waiting to be handed out</h2>
+        <div class="list" id="ticketList"></div>
+      </div>
+    </section>
+
+    <section data-tab="more">
+      <div class="card">
+        <h2>⏱️ Start a kitchen timer</h2>
+        <div class="chips" id="timerPresets"></div>
+        <form class="row" id="timerForm"><input id="timerLabel" placeholder="What's cooking?" maxlength="22"><input id="timerMin" type="number" min="1" max="240" value="10" style="flex:0 0 84px" aria-label="Minutes"><button class="btn">Start</button></form>
+      </div>
+      <div class="card">
+        <h2>🍽️ Plan dinner</h2>
+        <form id="mealForm">
+          <div class="row"><select id="mealDay"></select></div>
+          <div class="row"><input id="mealInput" placeholder="Tacos!" maxlength="60"><button class="btn">Save</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>📅 Add a countdown</h2>
+        <form id="cdForm">
+          <div class="row"><select id="cdEmoji" style="flex:0 0 80px"><option>🎂</option><option>🎄</option><option>✈️</option><option>🏖️</option><option>🎃</option><option>🎉</option><option>🏫</option><option>⚽</option><option>❤️</option></select><input id="cdName" placeholder="Maya's birthday" maxlength="30"></div>
+          <div class="row"><input id="cdDate" type="date" aria-label="Date"><button class="btn">Add</button></div>
+        </form>
+        <div class="list" id="cdList"></div>
+      </div>
+      <div class="card">
+        <h2>⚙️ This phone</h2>
+        <p class="muted">Connected to your family's hub. Leaving only disconnects this phone.</p>
+        <button class="btn ghost wide" id="leaveBtn">Leave this hub</button>
+      </div>
+    </section>
+  </div>
+
+  <nav role="tablist" aria-label="Remote sections">
+    <button role="tab" data-go="photo" aria-selected="true"><span>📸</span>Photo</button>
+    <button role="tab" data-go="groceries" aria-selected="false"><span>🛒</span>Groceries</button>
+    <button role="tab" data-go="note" aria-selected="false"><span>📌</span>Note</button>
+    <button role="tab" data-go="chores" aria-selected="false"><span>✓</span>Chores</button>
+    <button role="tab" data-go="shop" aria-selected="false"><span>🛍️</span>Shop</button>
+    <button role="tab" data-go="more" aria-selected="false"><span>⋯</span>More</button>
+  </nav>
+</div>
+
+<div class="spin-screen" id="spinScreen" hidden role="dialog" aria-modal="true" aria-labelledby="spinTitle">
+  <div style="width:100%;display:grid;justify-items:center">
+    <h3 id="spinTitle">🎡 Dinner roulette</h3>
+    <p id="spinSub">Spinning on the kitchen tablet…</p>
+    <div class="box" id="spinBox">…</div>
+    <button class="btn" id="spinDone" hidden>Yum! 👍</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('hubremote_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('hubremote_' + k, JSON.stringify(v)); } catch {} }
+};
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+let cfg = store.get('cfg', null);
+let me = store.get('me', null);
+let state = null;
+let holdUntilNewer = null;
+let holdTimer = 0;
+let toastT = null;
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function parseJoin(text) {
+  const s = String(text || '').trim();
+  const hash = s.includes('#') ? s.slice(s.indexOf('#') + 1) : s;
+  const p = new URLSearchParams(hash);
+  const u = p.get('u'), k = p.get('k'), c = p.get('c');
+  if (!u || !k || !c || !/^https:\/\//.test(u)) return null;
+  return { url: u.replace(/\/+$/, ''), key: k, code: c };
+}
+
+async function rpc(fn, args) {
+  const res = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + cfg.key },
+    body: JSON.stringify({ p_code: cfg.code, ...args })
+  });
+  const txt = await res.text();
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+  if (!res.ok) throw new Error((data && data.message) || `Error ${res.status}`);
+  return data;
+}
+
+function showScreen(which) {
+  $('joinScreen').hidden = which !== 'join';
+  $('whoScreen').hidden = which !== 'who';
+  $('app').hidden = which !== 'app';
+}
+
+/* ---------- Joining ---------- */
+async function tryJoin(parsed) {
+  cfg = parsed;
+  $('joinStatus').textContent = 'Checking the code…';
+  try {
+    const res = await rpc('hub_get_state', {});
+    state = res && res.state;
+    store.set('cfg', cfg);
+    history.replaceState(null, '', location.pathname);
+    start();
+  } catch (e) {
+    cfg = null;
+    $('joinStatus').textContent = /Unknown family/.test(e.message) ? "That code doesn't match a hub. Scan the QR code again." : "Couldn't connect: " + e.message;
+    showScreen('join');
+  }
+}
+
+$('joinForm').onsubmit = e => {
+  e.preventDefault();
+  const parsed = parseJoin($('joinInput').value);
+  if (!parsed) { $('joinStatus').textContent = "That doesn't look like a join link."; return; }
+  tryJoin(parsed);
+};
+
+/* ---------- Who am I ---------- */
+function renderWho() {
+  const people = (state && state.profiles) || [];
+  $('whoList').innerHTML = people.map(p => `<button class="person" data-name="${esc(p.name)}"><i style="background:${esc(p.color || '#c85a32')}">${esc(p.avatar)}</i>${esc(p.name)}</button>`).join('');
+}
+$('whoList').addEventListener('click', e => {
+  const b = e.target.closest('[data-name]');
+  if (b) setMe(b.dataset.name);
+});
+$('whoForm').onsubmit = e => { e.preventDefault(); const n = $('whoInput').value.trim(); if (n) setMe(n); };
+function setMe(name) {
+  me = name;
+  store.set('me', me);
+  showScreen('app');
+  render();
+}
+$('meBtn').onclick = () => { renderWho(); showScreen('who'); };
+
+/* ---------- Sync ---------- */
+function applyState(s) {
+  if (!s) return;
+  if (holdUntilNewer !== null && s.updated === holdUntilNewer && Date.now() < holdTimer) return;
+  holdUntilNewer = null;
+  state = s;
+  render();
+}
+
+async function pull() {
+  if (!cfg) return;
+  try {
+    const res = await rpc('hub_get_state', {});
+    applyState(res && res.state);
+    const at = res && res.at ? new Date(res.at) : null;
+    $('syncStatus').textContent = at ? `✅ Connected · tablet updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '✅ Connected';
+  } catch (e) {
+    if (/Unknown family/.test(e.message)) {
+      toast('This hub has a new code. Scan the QR again!');
+      leave();
+      return;
+    }
+    $('syncStatus').textContent = '⚠️ Offline. Will retry…';
+  }
+}
+
+async function send(kind, payload, optimistic, okMsg) {
+  try {
+    await rpc('hub_send', { p_who: me || 'Someone', p_kind: kind, p_payload: payload });
+    if (state && optimistic) {
+      holdUntilNewer = state.updated;
+      holdTimer = Date.now() + 20000;
+      optimistic(state);
+      render();
+    }
+    if (okMsg) toast(okMsg);
+    if (navigator.vibrate) navigator.vibrate(15);
+    setTimeout(pull, 4000);
+    return true;
+  } catch (e) {
+    toast('⚠️ ' + e.message);
+    return false;
+  }
+}
+
+/* ---------- Rendering ---------- */
+function fmt(s) {
+  s = Math.max(0, Math.ceil(s));
+  const m = Math.floor(s / 60), sec = s % 60;
+  return m + ':' + String(sec).padStart(2, '0');
+}
+function timerLeft(t) {
+  if (t.state === 'running') return Math.max(0, (t.endAt - Date.now()) / 1000);
+  if (t.state === 'done') return 0;
+  return t.left || 0;
+}
+function renderTimers() {
+  const ts = (state && state.timers) || [];
+  $('heroTimers').innerHTML = ts.map(t => `<span class="t">⏱️ ${esc(t.label)} ${t.state === 'done' || timerLeft(t) <= 0 ? 'done!' : fmt(timerLeft(t))}${t.state === 'paused' ? ' (paused)' : ''}</span>`).join('');
+}
+
+function render() {
+  if (!state) return;
+  const prof = (state.profiles || []).find(p => p.name === me);
+  $('meAvatar').textContent = prof ? prof.avatar : '🙂';
+  $('meAvatar').style.background = prof ? prof.color : 'var(--soft)';
+  $('meName').textContent = me || 'Me';
+  const today = state.today || DAYS[(new Date().getDay() + 6) % 7];
+  $('heroDinner').textContent = (state.meals || {})[today] || 'Not planned yet';
+  renderTimers();
+  $('botBox').hidden = !state.bot;
+  $('botLine').textContent = state.bot || '';
+  checkSpin();
+  $('photoNote').textContent = state.approve ? 'A grown-up approves photos on the tablet before they show up.' : 'Photos show up on the tablet right away.';
+
+  const g = state.groceries || [];
+  const gs = [...g.filter(x => !x.done), ...g.filter(x => x.done)];
+  $('groceryList').innerHTML = gs.length ? gs.map(x => `
+    <div class="item ${x.done ? 'done' : ''}"><button class="tick" data-g="${esc(x.id)}" data-done="${x.done ? 1 : 0}"><span class="box"></span><span class="txt">${esc(x.text)}</span></button></div>`).join('') : '<div class="empty">The list is empty.</div>';
+
+  const c = state.chores || [];
+  const cs = [...c.filter(x => !x.done), ...c.filter(x => x.done)];
+  $('choreList').innerHTML = cs.length ? cs.map(x => `
+    <div class="item ${x.done ? 'done' : ''}"><button class="tick" data-c="${esc(x.id)}" data-done="${x.done ? 1 : 0}"><span class="box"></span><span class="txt">${esc(x.text)}</span></button><span class="who">🪙 ${x.pts || 1}${x.who ? ' · ' + esc(x.who) : ''}</span></div>`).join('') : '<div class="empty">No chores right now. 🎉</div>';
+  renderShop();
+
+  const n = state.notes || [];
+  $('noteList').innerHTML = n.length ? n.map(x => `<div class="item" style="padding:12px"><div><b>${esc(x.text)}</b><div class="who">${esc(x.who || 'Someone')}</div></div></div>`).join('') : '<div class="empty">No notes yet.</div>';
+
+  const cds = state.countdowns || [];
+  $('cdList').innerHTML = cds.map(x => {
+    const [y, m, d] = String(x.date).split('-').map(Number);
+    const now = new Date();
+    const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    return `<div class="item" style="padding:12px"><span>${esc(x.emoji)} <b>${esc(x.name)}</b></span><span class="who" style="margin-left:auto">${days === 0 ? 'Today!' : days === 1 ? 'Tomorrow' : days + ' days'}</span></div>`;
+  }).join('');
+
+  if (!$('mealDay').options.length) {
+    $('mealDay').innerHTML = DAYS.map(d => `<option${d === today ? ' selected' : ''}>${d}</option>`).join('');
+  }
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav [data-go]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav [data-go]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section[data-tab]').forEach(s => s.classList.toggle('on', s.dataset.tab === b.dataset.go));
+  store.set('tab', b.dataset.go);
+  window.scrollTo(0, 0);
+});
+
+/* ---------- Photo ---------- */
+let photoData = null;
+$('photoPick').onclick = () => $('photoInput').click();
+$('photoCancel').onclick = () => { photoData = null; $('photoPreviewBox').hidden = true; $('photoPick').hidden = false; $('photoInput').value = ''; $('photoInput').click(); };
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't open that photo")); };
+    img.src = url;
+  });
+}
+
+async function shrink(file) {
+  const img = await loadImage(file);
+  const max = 1280;
+  const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  let q = 0.8;
+  let data = canvas.toDataURL('image/jpeg', q);
+  while (data.length > 850000 && q > 0.35) { q -= 0.1; data = canvas.toDataURL('image/jpeg', q); }
+  return data;
+}
+
+$('photoInput').onchange = async () => {
+  const file = $('photoInput').files[0];
+  if (!file) return;
+  $('photoPick').disabled = true;
+  $('photoPick').innerHTML = '<span>⏳</span>Getting it ready…';
+  try {
+    photoData = await shrink(file);
+    $('photoPreview').src = photoData;
+    $('photoPreviewBox').hidden = false;
+    $('photoPick').hidden = true;
+  } catch (e) {
+    toast('⚠️ ' + e.message);
+  } finally {
+    $('photoPick').disabled = false;
+    $('photoPick').innerHTML = '<span>📷</span>Tap to take or choose a photo';
+  }
+};
+
+$('photoSend').onclick = async () => {
+  if (!photoData) return;
+  $('photoSend').disabled = true;
+  $('photoSend').textContent = 'Sending…';
+  try {
+    await rpc('hub_send_photo', { p_who: me || 'Someone', p_caption: $('photoCaption').value.trim(), p_data: photoData });
+    toast(state && state.approve ? '📸 Sent! Waiting for approval on the tablet.' : '📸 Sent! It is on the fridge now.');
+    if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+    photoData = null;
+    $('photoCaption').value = '';
+    $('photoInput').value = '';
+    $('photoPreviewBox').hidden = true;
+    $('photoPick').hidden = false;
+  } catch (e) {
+    toast('⚠️ ' + e.message);
+  } finally {
+    $('photoSend').disabled = false;
+    $('photoSend').textContent = 'Send to the tablet';
+  }
+};
+
+/* ---------- Groceries, chores, notes ---------- */
+$('groceryForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('groceryInput').value.trim();
+  if (!text) return;
+  const ok = await send('grocery_add', { text }, s => { s.groceries = [{ id: 'tmp' + Date.now(), text, done: false }, ...(s.groceries || [])]; }, `🛒 Added ${text}`);
+  if (ok) $('groceryInput').value = '';
+};
+$('groceryList').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]');
+  if (!b || b.dataset.g.startsWith('tmp')) return;
+  const done = b.dataset.done !== '1';
+  send('grocery_toggle', { id: b.dataset.g, done }, s => { const x = (s.groceries || []).find(y => y.id === b.dataset.g); if (x) x.done = done; });
+});
+$('choreList').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]');
+  if (!b || b.dataset.c.startsWith('tmp')) return;
+  const done = b.dataset.done !== '1';
+  send('chore_toggle', { id: b.dataset.c, done }, s => { const x = (s.chores || []).find(y => y.id === b.dataset.c); if (x) x.done = done; }, done ? '✓ Nice work!' : null);
+});
+$('choreForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('choreInput').value.trim();
+  if (!text) return;
+  const ok = await send('chore_add', { text, who: '' }, s => { s.chores = [{ id: 'tmp' + Date.now(), text, who: '', done: false }, ...(s.chores || [])]; }, '✓ Chore added');
+  if (ok) $('choreInput').value = '';
+};
+const QUICK = ['⏰ Running late, home soon!', '🚗 On my way home', '🥛 We need milk', '🍕 Can we do pizza tonight?', '✅ Homework is done', '❤️ Love you!'];
+$('quickNotes').innerHTML = QUICK.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('quickNotes').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) postNote(b.dataset.q); });
+async function postNote(text) {
+  return send('note', { text }, s => { s.notes = [{ text, who: me, at: Date.now() }, ...(s.notes || [])].slice(0, 8); }, '📌 Posted to the fridge');
+}
+$('noteForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('noteInput').value.trim();
+  if (!text) return;
+  if (await postNote(text)) $('noteInput').value = '';
+};
+
+/* ---------- More ---------- */
+const PRESETS = [['☕ Tea', 4], ['🥚 Eggs', 7], ['🍝 Pasta', 10], ['🍕 Pizza', 15], ['🍚 Rice', 18], ['🍗 Chicken', 25]];
+$('timerPresets').innerHTML = PRESETS.map(([l, m]) => `<button class="chip" data-tp="${esc(l)}|${m}">${esc(l)} ${m}m</button>`).join('');
+$('timerPresets').addEventListener('click', e => {
+  const b = e.target.closest('[data-tp]');
+  if (!b) return;
+  const [label, minutes] = b.dataset.tp.split('|');
+  startTimer(label, Number(minutes));
+});
+function startTimer(label, minutes) {
+  return send('timer_add', { label, minutes }, s => { s.timers = [...(s.timers || []), { id: 'tmp', label, state: 'running', total: minutes * 60, endAt: Date.now() + minutes * 60000 }]; }, `⏱️ ${label} timer started on the tablet`);
+}
+$('timerForm').onsubmit = e => {
+  e.preventDefault();
+  startTimer($('timerLabel').value.trim() || 'Timer', Math.min(240, Math.max(1, Number($('timerMin').value) || 10)));
+  $('timerLabel').value = '';
+};
+$('mealForm').onsubmit = async e => {
+  e.preventDefault();
+  const day = $('mealDay').value, text = $('mealInput').value.trim();
+  if (!text) return;
+  const ok = await send('meal_set', { day, text }, s => { s.meals = { ...(s.meals || {}), [day]: text }; }, `🍽️ ${day}: ${text}`);
+  if (ok) $('mealInput').value = '';
+};
+$('cdForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('cdName').value.trim(), date = $('cdDate').value, emoji = $('cdEmoji').value;
+  if (!name || !date) { toast('Add a name and a date'); return; }
+  const ok = await send('countdown_add', { name, date, emoji }, s => { s.countdowns = [...(s.countdowns || []), { name, date, emoji }]; }, `📅 Counting down to ${name}`);
+  if (ok) $('cdName').value = '';
+};
+function leave() {
+  cfg = null;
+  state = null;
+  store.set('cfg', null);
+  showScreen('join');
+}
+$('leaveBtn').onclick = () => { leave(); toast('Left the hub'); };
+
+/* ---------- Dinner roulette ---------- */
+let spinWatch = null, spinAnim = 0, spinGiveUp = 0;
+$('spinBtn').onclick = async () => {
+  if (spinWatch) return;
+  const prevN = state && state.lastSpin ? (state.lastSpin.n || 0) : 0;
+  const ok = await send('dinner_spin', {}, null, null);
+  if (!ok) return;
+  spinWatch = prevN;
+  $('spinScreen').hidden = false;
+  $('spinDone').hidden = true;
+  $('spinSub').textContent = 'Spinning on the kitchen tablet…';
+  const ideas = (state && state.dinnerIdeas && state.dinnerIdeas.length) ? state.dinnerIdeas : ['🍕', '🌮', '🍝', '🍔', '🥞'];
+  let i = 0;
+  clearInterval(spinAnim);
+  spinAnim = setInterval(() => { $('spinBox').textContent = ideas[i++ % ideas.length]; }, 120);
+  clearTimeout(spinGiveUp);
+  spinGiveUp = setTimeout(() => {
+    if (spinWatch === null) return;
+    clearInterval(spinAnim);
+    $('spinBox').textContent = '🤔';
+    $('spinSub').textContent = "The tablet didn't answer. Is it on and online?";
+    $('spinDone').hidden = false;
+    spinWatch = null;
+  }, 30000);
+  setTimeout(pull, 2500);
+  setTimeout(pull, 6000);
+};
+function checkSpin() {
+  if (spinWatch === null || !state || !state.lastSpin) return;
+  if ((state.lastSpin.n || 0) > spinWatch) {
+    spinWatch = null;
+    clearInterval(spinAnim);
+    clearTimeout(spinGiveUp);
+    $('spinBox').textContent = state.lastSpin.result;
+    $('spinSub').textContent = "🎉 Tonight's dinner is…";
+    $('spinDone').hidden = false;
+    if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+  }
+}
+$('spinDone').onclick = () => { $('spinScreen').hidden = true; };
+
+/* ---------- Shop ---------- */
+let armed = null, armT = 0;
+function renderShop() {
+  if (!state) return;
+  const pts = (state.points || {})[me];
+  const isMember = (state.profiles || []).some(p => p.name === me);
+  $('walletWho').textContent = isMember ? `${me} has` : 'Pick your name (top right) to shop';
+  $('walletPts').textContent = '🪙 ' + (pts || 0);
+  const rewards = state.rewards || [];
+  $('rewardList').innerHTML = rewards.length ? rewards.map(r => {
+    const short = r.cost - (pts || 0);
+    return `<div class="reward${short > 0 || !isMember ? ' locked' : ''}"><div class="e">${esc(r.emoji)}</div><div class="n">${esc(r.name)}</div><div class="c">🪙 ${r.cost}</div>${
+      !isMember ? '' : short > 0 ? `<div class="need">Need ${short} more</div>` : `<button class="btn${armed === r.id ? ' armed' : ''}" data-buy="${esc(r.id)}">${armed === r.id ? 'Tap to confirm' : 'Buy'}</button>`}</div>`;
+  }).join('') : '<div class="empty">No rewards in the shop yet.</div>';
+  const mine = (state.tickets || []).filter(t => t.who === me);
+  $('ticketList').innerHTML = mine.length ? mine.map(t => `<div class="item" style="padding:12px"><span>${esc(t.emoji)} <b>${esc(t.name)}</b></span></div>`).join('') : '<div class="empty">Nothing waiting.</div>';
+}
+$('rewardList').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]');
+  if (!b) return;
+  const id = b.dataset.buy;
+  if (armed !== id) {
+    armed = id;
+    clearTimeout(armT);
+    armT = setTimeout(() => { armed = null; renderShop(); }, 3500);
+    renderShop();
+    return;
+  }
+  armed = null;
+  const r = (state.rewards || []).find(x => x.id === id);
+  if (!r) return;
+  send('shop_buy', { rewardId: id }, s => {
+    s.points = { ...(s.points || {}), [me]: ((s.points || {})[me] || 0) - r.cost };
+    s.tickets = [{ who: me, emoji: r.emoji, name: r.name, at: Date.now() }, ...(s.tickets || [])];
+  }, `🎉 Bought ${r.emoji} ${r.name}! A grown-up will hand it out.`);
+});
+
+/* ---------- Start ---------- */
+let loops = false;
+function start() {
+  if (!me) { renderWho(); showScreen('who'); }
+  else { showScreen('app'); render(); }
+  const tab = store.get('tab', 'photo');
+  const btn = document.querySelector(`nav [data-go="${tab}"]`);
+  if (btn) btn.click();
+  if (!loops) {
+    loops = true;
+    setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 5000);
+    setInterval(renderTimers, 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+  }
+  pull();
+}
+
+const fromLink = parseJoin(location.hash);
+if (fromLink) tryJoin(fromLink);
+else if (cfg && cfg.url) start();
+else showScreen('join');
+}
+</script>
+</body>
+</html>
